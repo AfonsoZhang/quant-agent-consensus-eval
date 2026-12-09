@@ -1,0 +1,15 @@
+{
+  "description": "Frozen US stock fee assumptions for the v2 benchmark, denominated in USD. Futu HK fixed platform plan, NMS equities. Regulatory rates may change.",
+  "source": "https://www.futuhk.com/en/support/topic2_283",
+  "US": {
+    "currency": "USD",
+    "items": [
+      {"label": "Commission", "per_share": 0.0049, "min": 0.99, "max_rate": 0.005},
+      {"label": "Platform", "per_share": 0.005, "min": 1.00, "max_rate": 0.005},
+      {"label": "Settlement", "per_share": 0.003},
+      {"label": "SEC transaction fee", "rate": 0.0000206, "min": 0.01, "sell_only": true},
+      {"label": "Trading activity fee", "per_share": 0.000195, "min": 0.01, "max": 9.79, "sell_only": true},
+      {"label": "CAT regulatory fee", "per_share": 0.000003}
+    ]
+  }
+}

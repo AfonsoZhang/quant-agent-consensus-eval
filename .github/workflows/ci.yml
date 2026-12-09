@@ -1,0 +1,17 @@
+name: Offline benchmark checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python3 -m pip install -r requirements.txt
+      - run: python3 trading_eval/test_trading_eval.py
+      - run: python3 scripts/freeze_manifest.py --verify

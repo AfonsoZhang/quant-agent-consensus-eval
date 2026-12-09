@@ -1,0 +1,9 @@
+trading_eval/cache/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+cohorts/runs/
+.env
+trading_eval/runs/
+trading_eval/signals/
+trading_eval/shadow_log.jsonl

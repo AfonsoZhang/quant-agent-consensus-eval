@@ -1,0 +1,20 @@
+{
+  "PROTOCOL.md": "b2654553ecabfd71ea84a8d6c634adfccb1457bf6bc30512544fd9ec5d8348fe",
+  "scripts/timestamp_proof.py": "2448b77557d2e21af1e31cbbdfa908bbbd064497c28520995ad828253b94c231",
+  "trading_eval/__init__.py": "1f5a995dcfb4d5cc3048b299ca4cf52965a4568219135390e77fda118afbc58c",
+  "trading_eval/agents.py": "189ed6e7beabdc1f21136fd288b894465bafa0e1685ccbab1814f62dc445c67e",
+  "trading_eval/config.py": "b74fb4d7e773a087a49240a64a957c6eb0ec6fe67d224710a470d09052393f39",
+  "trading_eval/data_fetch.py": "0bc3225582c71b42adb644b4d986a094440de54250bb2fbd598e9560b39afa5b",
+  "trading_eval/fees_us.json": "977f5148e433bd14841f0e68cd84415717eed0b9b15937cfdf9b80825760fa84",
+  "trading_eval/gates.py": "6c4c2608cebd249e6fe8aab831f2516986698d3986171b93ec78f98fd44005dc",
+  "trading_eval/ipo_eval.py": "88e6300973a4a8eb6dd8e61859950cc8c8f3a4e4d5ed21ba71919f19a870d188",
+  "trading_eval/llm_client.py": "322f11855560b7f45974f8fab8d0cdf213076ddd728b6de1c1e079d8ae907a10",
+  "trading_eval/pit_fundamentals.py": "e39901549e4ae8b7c8bf35f7cc649187650c9780c7675b45ed1a13f16817033d",
+  "trading_eval/review_shadow.py": "56fd3c367cb025990cee9d7d0c9b50adbdf4af0128f047575bdd9154f6c977a6",
+  "trading_eval/run_eval.py": "c75378ad0c4ef1caf6080c173727287fba11e76fa8218e10ac594cc1958ee45d",
+  "trading_eval/signal_loader.py": "0ee2b62bb56bf7b1c243858e45c76aba095c14f6488a62299b65b4a40a2b5132",
+  "trading_eval/test_trading_eval.py": "eae4800200ede644fc1f458791251de2ea5d688788537472db82fa7f7b3a9795",
+  "trading_eval/us_bars.py": "36d492fe92a5c900024ec24e769b8d4a979573d1ab85bb93f76c4ac363f49043",
+  "trading_eval/us_quant.py": "9fd0d8919afc04c14202037246dc9004fa60517d8b60d898580858a311368d99",
+  "trading_eval/veto_rules.py": "bd18764b6db4a89c1beb1579fda2bc27c4beab2729e8e610bdf35cb413ea31b8"
+}
