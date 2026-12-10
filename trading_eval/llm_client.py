@@ -107,7 +107,11 @@ class LLMClient:
         if backend not in config.BACKENDS:
             raise ValueError(f"未知后端 {backend}")
         self.backend = backend
-        self.model = model or (os.getenv("OPENAI_MODEL") if backend == "openai" else None)
+        self.model = model
+        if backend == "deepseek":
+            self.model = model or os.getenv("DEEPSEEK_MODEL") or config.DEFAULT_DEEPSEEK_MODEL
+        elif backend == "openai":
+            self.model = model or os.getenv("OPENAI_MODEL")
         self.effort = effort
         self.calls = {}
 
@@ -135,7 +139,9 @@ class LLMClient:
                     check_grounding(output, payload["packet"])
                 return output
             except Exception as exc:
-                if isinstance(exc, (OSError, subprocess.SubprocessError)) or self.backend == "openai" and not isinstance(exc, ValueError):
+                if isinstance(exc, (OSError, subprocess.SubprocessError)) or (
+                    self.backend in ("openai", "deepseek") and not isinstance(exc, ValueError)
+                ):
                     detail = "backend request failed"
                 else:
                     detail = exc.message if isinstance(exc, ValidationError) else str(exc)
@@ -154,18 +160,28 @@ class LLMClient:
     def _invoke(self, system, user, schema):
         fmt = json.dumps(schema, ensure_ascii=False)
         instruction = system + "\n严格按照下列 JSON Schema 返回单个 JSON 对象。\n" + fmt
-        if self.backend == "openai":
+        if self.backend in ("openai", "deepseek"):
+            options = dict(timeout=config.CLI_TIMEOUT, max_retries=0)
+            response_format = {"type": "json_object"}
+            if self.backend == "deepseek":
+                api_key = os.getenv("DEEPSEEK_API_KEY") or os.getenv("OPENAI_API_KEY")
+                if not api_key:
+                    raise ValueError("请设置 DEEPSEEK_API_KEY")
+                options.update(api_key=api_key, base_url=os.getenv("DEEPSEEK_BASE_URL") or config.DEEPSEEK_BASE_URL)
+            elif not self.model:
+                raise ValueError("请设置 OPENAI_MODEL 或 --model")
+            elif "deepseek" not in os.getenv("OPENAI_BASE_URL", "").lower() and not self.model.lower().startswith("deepseek"):
+                response_format = {
+                    "type": "json_schema",
+                    "json_schema": {"name": "us_equity_review", "strict": True, "schema": schema},
+                }
+
             from openai import OpenAI
 
-            if not self.model:
-                raise ValueError("请设置 OPENAI_MODEL 或 --model")
-            with OpenAI(timeout=config.CLI_TIMEOUT, max_retries=0) as client:
+            with OpenAI(**options) as client:
                 reply = client.chat.completions.create(
                     model=self.model,
-                    response_format={
-                        "type": "json_schema",
-                        "json_schema": {"name": "us_equity_review", "strict": True, "schema": schema},
-                    },
+                    response_format=response_format,
                     messages=[dict(role="system", content=instruction), dict(role="user", content=user)],
                 )
             return reply.choices[0].message.content

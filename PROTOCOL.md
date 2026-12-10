@@ -1,6 +1,8 @@
 # Pre-registered forward evaluation protocol
 
-**Version 1.1 · US equities · first scheduled signal close 2026-12-09.** The primary hypothesis is that requiring both a quant BUY and an independent evidence-grounded BUY increases mean gross T+20 return per candidate over Quant-Only. Gate B, Gate C and matched SPY are pre-specified comparators. A negative difference counts against the hypothesis.
+**Version 1.2 · US equities · first scheduled signal close 2026-12-09.** The primary hypothesis is that requiring both a quant BUY and an independent evidence-grounded BUY increases mean gross T+20 return per candidate over Quant-Only. Gate B, Gate C and matched SPY are pre-specified comparators. A negative difference counts against the hypothesis.
+
+Version 1.2 adds the OpenAI-compatible `deepseek` backend for scheduled GitHub Actions cohorts. Each role requests `json_object` output and applies the same JSON Schema and evidence-grounding checks locally. Ranking, Layer 1 rules, five-role prompts, Gates A/B/C, scoring and timestamp rules carry forward from v1.1. Analyze cohorts separately by backend and model. Each v1.1 cohort retains its original `protocol_manifest_sha256`.
 
 ## Formation and evidence
 
@@ -50,5 +52,7 @@ Keep the decision log append-only. Publish the signal, every candidate decision 
 The current-universe historical backtest has survivorship bias. LLM pretraining may contain outcomes of historical events, so evaluate LLM gates forward only. This is a research and evaluation benchmark, not investment advice.
 
 ## 中文摘要
+
+v1.2 新增 OpenAI 兼容的 `deepseek` 后端，供 GitHub Actions 定时运行。各角色以 `json_object` 接收输出，在本地沿用相同的 JSON Schema 与证据引用校验。排名、第一层规则、五角色提示词、三道门、计分和时间戳规则沿用 v1.1。结果按后端和模型分层，v1.1 批次保留原有协议清单哈希。
 
 主假设是严格双确认门能提高所有入选候选的 T+20 平均毛收益。量化模型只读取信号日前已申报的 SEC 基本面。九条规则与五角色评审分别检查风险和可引用的证据。比较同批候选的纯量化、严格双确认、仅否决、分档仓位和同期 SPY，跳过的候选收益按零计。每批决定和公开推送都必须早于下一交易日美东 09:30。DigiCert 签名时间也须早于开盘，每批清单封存当时整份日志的哈希及字节数；OTS 日历回执待上链后可独立核验。迟到记录保留并剔除，亏损批次不可删除，协议变更须升版。历史结果含幸存者偏差，语言模型只做前瞻评估。本项目仅供研究。

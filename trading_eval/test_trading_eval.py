@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import Mock, call, patch
+from unittest.mock import MagicMock, Mock, call, patch
 
 import numpy as np
 import pandas as pd
@@ -687,6 +687,56 @@ class EvidenceAndAgentsTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             Draft202012Validator(SCHEMAS["risk_judge"]).validate(dict(direction="BUY"))
 
+    def test_deepseek_request_and_validation(self):
+        role = "fundamental_analyst"
+        payload = json.dumps(dict(packet=packet()))
+        good = dict(fundamental_view="营业利润率为正 [FIN-1]", cited_evidence_ids=["FIN-1"])
+        sdk = MagicMock()
+        create = sdk.OpenAI.return_value.__enter__.return_value.chat.completions.create
+
+        def response(output):
+            reply = Mock()
+            reply.choices = [Mock()]
+            reply.choices[0].message.content = json.dumps(output)
+            return reply
+
+        env = {"DEEPSEEK_API_KEY": "native-test-key", "OPENAI_API_KEY": "fallback-test-key"}
+        with patch.dict(sys.modules, openai=sdk), patch.dict(os.environ, env, clear=True):
+            for bad in (dict(good, extra=True), dict(good, cited_evidence_ids=[])):
+                with self.subTest(bad=bad):
+                    client = LLMClient(backend="deepseek")
+                    create.side_effect = [response(bad), response(good)]
+                    self.assertEqual(client.call_structured("", payload, SCHEMAS[role], role), good)
+                    self.assertEqual(client.calls[role]["attempts"], 2)
+                    sdk.OpenAI.assert_called_with(api_key="native-test-key", base_url="https://api.deepseek.com",
+                                                  timeout=c.CLI_TIMEOUT, max_retries=0)
+                    self.assertEqual(create.call_args.kwargs["model"], "deepseek-chat")
+                    self.assertEqual(create.call_args.kwargs["response_format"], {"type": "json_object"})
+
+    def test_deepseek_missing_key(self):
+        sdk = MagicMock()
+        with patch.dict(sys.modules, openai=sdk), patch.dict(os.environ, {}, clear=True):
+            client = LLMClient(backend="deepseek")
+            with self.assertRaisesRegex(RoleError, "请设置 DEEPSEEK_API_KEY"):
+                client.call_structured("", "{}", {}, "test")
+            sdk.OpenAI.assert_not_called()
+
+    def test_openai_compatible_response_format(self):
+        sdk = MagicMock()
+        create = sdk.OpenAI.return_value.__enter__.return_value.chat.completions.create
+        schema = {"type": "object"}
+        strict = {"type": "json_schema", "json_schema": {"name": "us_equity_review", "strict": True, "schema": schema}}
+        for model, url, expected in (
+            ("deepseek-chat", "", {"type": "json_object"}),
+            ("custom-model", "https://api.deepseek.com", {"type": "json_object"}),
+            ("custom-model", "", strict),
+        ):
+            with self.subTest(model=model, url=url), patch.dict(sys.modules, openai=sdk), patch.dict(
+                os.environ, {"OPENAI_BASE_URL": url}, clear=True
+            ):
+                LLMClient(backend="openai", model=model)._invoke("", "{}", schema)
+                self.assertEqual(create.call_args.kwargs["response_format"], expected)
+
     def test_mock_judge_for_etf_without_corporate_sources(self):
         p = packet("US.BITO", etf=True)
         for key in ("financials", "earnings", "filings", "insiders", "facts"):
@@ -1158,7 +1208,7 @@ class PackagingTests(unittest.TestCase):
                 "filed,end,pit_rev_yoy,pit_op_margin,pit_op_margin_chg,pit_net_margin,pit_ttm_eps,pit_ttm_rev_per_share\n"
                 "2025-01-30,2024-12-31,0.10,0.15,0.02,0.12,3.00,30.00\n"
             )
-            args = ("scripts/run_cohort.py", "--backend", "mock", "--top-k", "2", "--workers", "2",
+            args = ("scripts/run_cohort.py", "--backend", "mock", "--model", "offline-model", "--top-k", "2", "--workers", "2",
                     "--skip-bars-refresh", "--skip-pit-refresh", "--no-timestamp")
             output = self.cli(root, env, *args)
             cohort = root / "cohorts" / ASOF
@@ -1188,6 +1238,7 @@ class PackagingTests(unittest.TestCase):
                                  [r["symbol"] for r in rows if r["gates"][key]["decision"] == "INVEST"])
             trace = [json.loads(line) for line in (cohort / "eval_trace.jsonl").read_text().splitlines()]
             report = json.loads((cohort / "eval_report.json").read_text())
+            self.assertEqual(report["model"], "offline-model")
             for stock in report["stocks"]:
                 self.assertEqual(root / stock["snapshot"], cohort / "eval_trace.jsonl")
             for record, row in zip(trace, rows, strict=True):

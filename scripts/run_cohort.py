@@ -88,8 +88,9 @@ def publish(args, work, runs, cohorts, protocol_hash):
         raise ValueError("Signal has no usable PIT coverage. Populate the SEC cache first.")
     # Isolate concurrent/manual evaluations. A failed role still produces a report and SKIP.
     ledger = work / "shadow.jsonl"
+    model_args = ["--model", args.model] if args.model else []
     result = command("run_eval.py", "--signal", signal_path, "--top-n", args.top_k, "--no-include-held",
-                     "--backend", args.backend, "--effort", args.effort, "--depth", args.depth,
+                     "--backend", args.backend, *model_args, "--effort", args.effort, "--depth", args.depth,
                      "--workers", args.workers, "--output-dir", runs,
                      "--shadow-log", ledger, check=False)
     if not ledger.is_file():
@@ -149,6 +150,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--top-k", type=int, default=15)
     parser.add_argument("--backend", choices=config.BACKENDS, default=config.DEFAULT_BACKEND)
+    parser.add_argument("--model")
     parser.add_argument("--effort", default=config.DEFAULT_EFFORT)
     parser.add_argument("--depth", choices=("standard", "fast"), default="standard")
     parser.add_argument("--workers", type=int, default=3)

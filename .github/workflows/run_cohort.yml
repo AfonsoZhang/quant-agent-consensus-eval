@@ -1,0 +1,88 @@
+name: Scheduled DeepSeek Cohort
+
+on:
+  schedule:
+    - cron: '30 21 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      top_k:
+        description: Maximum number of ranked candidates
+        default: '15'
+        type: string
+      model:
+        description: DeepSeek model
+        default: 'deepseek-chat'
+        type: string
+      depth:
+        description: Evaluation depth
+        default: 'standard'
+        type: choice
+        options: [standard, fast]
+      workers:
+        description: Number of parallel workers
+        default: '3'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: run-cohort
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python3 -m pip install -r requirements.txt openai
+      - name: Get UTC cache date
+        id: cache-date
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: trading_eval/cache
+          key: cohort-data-${{ runner.os }}-${{ steps.cache-date.outputs.date }}
+          restore-keys: |
+            cohort-data-${{ runner.os }}-
+      - name: Check required secrets
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          : "${DEEPSEEK_API_KEY:?Missing Actions secret DEEPSEEK_API_KEY}"
+          : "${SEC_USER_AGENT:?Missing Actions secret SEC_USER_AGENT}"
+      - run: python3 scripts/freeze_manifest.py --verify
+      - name: Evaluate and timestamp cohort
+        env:
+          TOP_K: ${{ inputs.top_k || '15' }}
+          DEEPSEEK_MODEL: ${{ inputs.model || 'deepseek-chat' }}
+          DEPTH: ${{ inputs.depth || 'standard' }}
+          WORKERS: ${{ inputs.workers || '3' }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          python3 scripts/run_cohort.py \
+            --top-k "${TOP_K}" \
+            --backend deepseek \
+            --model "${DEEPSEEK_MODEL}" \
+            --depth "${DEPTH}" \
+            --workers "${WORKERS}"
+      - name: Publish changed cohort artifacts
+        run: |
+          git add -- cohorts/ shadow_log.jsonl SHADOW_SCOREBOARD.md
+          if git diff --cached --quiet; then
+            echo "No cohort artifacts changed."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish cohort artifacts for $(date -u +%F)"
+          git push origin "HEAD:${GITHUB_REF}"
