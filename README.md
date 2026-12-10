@@ -62,7 +62,7 @@ Yahoo and SEC market data require network access and no API key. Set `SEC_USER_A
 python3 scripts/run_cohort.py --top-k 15 --backend codex --effort low --depth standard --workers 3
 ```
 
-For DeepSeek, install the optional SDK with `python3 -m pip install openai`, set `DEEPSEEK_API_KEY`, and run `python3 scripts/run_cohort.py --backend deepseek`. The model defaults to `deepseek-chat`. Override it with `DEEPSEEK_MODEL` or `--model` (which takes precedence). Set `DEEPSEEK_BASE_URL` to override `https://api.deepseek.com`.
+For DeepSeek, install the optional SDK with `python3 -m pip install openai`, set `DEEPSEEK_API_KEY`, and run `python3 scripts/run_cohort.py --backend deepseek`. The model defaults to `deepseek-flash`. To select `deepseek-v4-pro`, use `DEEPSEEK_MODEL` or `--model` (which takes precedence). Set `DEEPSEEK_BASE_URL` to override `https://api.deepseek.com`.
 
 The **Scheduled DeepSeek Cohort** workflow runs Monday–Friday at 21:30 UTC (16:30 EST / 17:30 EDT). Set the repository Actions secrets `DEEPSEEK_API_KEY` and `SEC_USER_AGENT` and allow the workflow to push cohort artifacts. Each run restores the market-data cache, verifies the protocol manifest and publishes the timestamped cohort. Manual dispatch also accepts the candidate count, model, depth and worker count. [Cohort workflow](.github/workflows/run_cohort.yml)
 

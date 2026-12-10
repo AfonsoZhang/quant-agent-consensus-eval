@@ -1,14 +1,14 @@
 {
-  "digicert_utc": "2026-12-10T14:44:07Z",
+  "digicert_utc": "2026-12-10T14:50:31Z",
   "file": "protocol_manifest.json",
   "ots_attestations": [
     {
-      "commitment": "6b1abab9c63e08944c01ea7bbe7da60d5ae68ad079105d7242783f9985d601268f82da10400d50275560d204",
+      "commitment": "6b1abc39be4e65be54cbbd62bab90d5d3c7b0c90644c9b0c317e78700af3c03576b7906fed4b3527c0127543",
       "status": "pending",
       "uri": "https://alice.btc.calendar.opentimestamps.org"
     },
     {
-      "commitment": "6b1ababb4a51b46a0d0999c192c1a594b86fc11a5608fdd90f4ef3f337f7f515c81a52d2372431889604ca28",
+      "commitment": "6b1abc3c521f729b7fd0b4516a1186b446b3c4c0649c2ebe0caa4fdef5535dbca2114f47e63827e38bcd3bde",
       "status": "pending",
       "uri": "https://bob.btc.calendar.opentimestamps.org"
     }
@@ -17,7 +17,7 @@
     "https://a.pool.opentimestamps.org": {
       "attestations": [
         {
-          "commitment": "6b1abab9c63e08944c01ea7bbe7da60d5ae68ad079105d7242783f9985d601268f82da10400d50275560d204",
+          "commitment": "6b1abc39be4e65be54cbbd62bab90d5d3c7b0c90644c9b0c317e78700af3c03576b7906fed4b3527c0127543",
           "status": "pending",
           "uri": "https://alice.btc.calendar.opentimestamps.org"
         }
@@ -27,7 +27,7 @@
     "https://b.pool.opentimestamps.org": {
       "attestations": [
         {
-          "commitment": "6b1ababb4a51b46a0d0999c192c1a594b86fc11a5608fdd90f4ef3f337f7f515c81a52d2372431889604ca28",
+          "commitment": "6b1abc3c521f729b7fd0b4516a1186b446b3c4c0649c2ebe0caa4fdef5535dbca2114f47e63827e38bcd3bde",
           "status": "pending",
           "uri": "https://bob.btc.calendar.opentimestamps.org"
         }
@@ -35,5 +35,5 @@
       "status": "accepted"
     }
   },
-  "sha256": "8610ebdbb0a6493ade24071fb8d7eb004f483d5eda28e462c64b956fd6d26a07"
+  "sha256": "b3b761d0ee3c7478fd35aab17d6cc94a1f7f9c561c3070bdce1d7c02ee715408"
 }

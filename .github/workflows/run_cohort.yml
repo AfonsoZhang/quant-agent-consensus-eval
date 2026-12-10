@@ -11,7 +11,7 @@ on:
         type: string
       model:
         description: DeepSeek model
-        default: 'deepseek-chat'
+        default: 'deepseek-flash'
         type: string
       depth:
         description: Evaluation depth
@@ -63,7 +63,7 @@ jobs:
       - name: Evaluate and timestamp cohort
         env:
           TOP_K: ${{ inputs.top_k || '15' }}
-          DEEPSEEK_MODEL: ${{ inputs.model || 'deepseek-chat' }}
+          DEEPSEEK_MODEL: ${{ inputs.model || 'deepseek-flash' }}
           DEPTH: ${{ inputs.depth || 'standard' }}
           WORKERS: ${{ inputs.workers || '3' }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}

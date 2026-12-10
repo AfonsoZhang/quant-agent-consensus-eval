@@ -710,7 +710,7 @@ class EvidenceAndAgentsTests(unittest.TestCase):
                     self.assertEqual(client.calls[role]["attempts"], 2)
                     sdk.OpenAI.assert_called_with(api_key="native-test-key", base_url="https://api.deepseek.com",
                                                   timeout=c.CLI_TIMEOUT, max_retries=0)
-                    self.assertEqual(create.call_args.kwargs["model"], "deepseek-chat")
+                    self.assertEqual(create.call_args.kwargs["model"], "deepseek-flash")
                     self.assertEqual(create.call_args.kwargs["response_format"], {"type": "json_object"})
 
     def test_deepseek_missing_key(self):
@@ -727,7 +727,7 @@ class EvidenceAndAgentsTests(unittest.TestCase):
         schema = {"type": "object"}
         strict = {"type": "json_schema", "json_schema": {"name": "us_equity_review", "strict": True, "schema": schema}}
         for model, url, expected in (
-            ("deepseek-chat", "", {"type": "json_object"}),
+            ("deepseek-flash", "", {"type": "json_object"}),
             ("custom-model", "https://api.deepseek.com", {"type": "json_object"}),
             ("custom-model", "", strict),
         ):
