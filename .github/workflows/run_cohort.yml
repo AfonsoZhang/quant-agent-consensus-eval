@@ -2,7 +2,10 @@ name: Scheduled DeepSeek Cohort
 
 on:
   schedule:
-    - cron: '30 21 * * 1-5'
+    - cron: '47 21 * * 1-5'  # Post-close primary
+    - cron: '17 3 * * 2-6'   # Evening retry
+    - cron: '17 8 * * 2-6'   # Overnight retry
+    - cron: '17 11 * * 2-6'  # Pre-market catch-up
   workflow_dispatch:
     inputs:
       top_k:
@@ -22,6 +25,10 @@ on:
         description: Number of parallel workers
         default: '3'
         type: string
+      allow_late:
+        description: Allow a fresh evaluation after the pre-open cutoff
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -33,6 +40,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,7 +82,8 @@ jobs:
             --backend deepseek \
             --model "${DEEPSEEK_MODEL}" \
             --depth "${DEPTH}" \
-            --workers "${WORKERS}"
+            --workers "${WORKERS}" \
+            ${{ github.event_name == 'workflow_dispatch' && inputs.allow_late == true && '--allow-late' || '' }}
       - name: Publish changed cohort artifacts
         run: |
           git add -- cohorts/ shadow_log.jsonl SHADOW_SCOREBOARD.md

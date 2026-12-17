@@ -5,7 +5,7 @@ import fcntl
 import hashlib
 import json
 import os
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import shutil
 import subprocess
@@ -19,6 +19,17 @@ from scripts.freeze_manifest import sha256, verify
 from trading_eval import config
 from trading_eval.gates import GATE_KEYS
 from trading_eval.review_shadow import next_open
+
+
+class LateWindowError(Exception):
+    """A fresh cohort evaluation would start at or after its cutoff."""
+
+
+def check_pre_open_window(asof, now=None, min_lead_minutes=15):
+    opening = next_open(asof)
+    current = (now or datetime.now(config.US_TZ)).astimezone(config.US_TZ)
+    cutoff = opening - timedelta(minutes=min_lead_minutes)
+    return current < cutoff, opening, cutoff, current
 
 
 def command(script, *args, check=True):
@@ -81,6 +92,10 @@ def publish(args, work, runs, cohorts, protocol_hash):
     if dest.exists():
         print(f"{asof} already frozen; retaining original decisions.")
         return dest
+    ok, opening, cutoff, current = check_pre_open_window(asof, min_lead_minutes=args.min_lead_minutes)
+    if not ok and not args.allow_late and not args.no_timestamp:
+        raise LateWindowError(f"asof={asof} current={current.isoformat()} "
+                              f"cutoff={cutoff.isoformat()} opening={opening.isoformat()}")
     candidates = [q["symbol"] for q in signal["candidates"]]
     if not candidates or signal["holdings_sources"] or signal["holdings_summary"]:
         raise ValueError("Expected a nonempty public-only signal")
@@ -146,6 +161,11 @@ def publish(args, work, runs, cohorts, protocol_hash):
     return dest
 
 
+def review_scoreboard(log, *, check=True):
+    return command("review_shadow.py", "--shadow-log", log, "--bars-dir", config.BARS_DIR,
+                   "--out", ROOT / "SHADOW_SCOREBOARD.md", check=check)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--top-k", type=int, default=15)
@@ -154,12 +174,19 @@ def main():
     parser.add_argument("--effort", default=config.DEFAULT_EFFORT)
     parser.add_argument("--depth", choices=("standard", "fast"), default="standard")
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--min-lead-minutes", type=int, default=15,
+                        help="Start fresh timestamped evaluations strictly before the next open minus this many minutes")
+    parser.add_argument("--allow-late", action="store_true",
+                        help="Allow a timestamped evaluation at or after the cutoff. "
+                             "Rehearsals with --no-timestamp already bypass it.")
     parser.add_argument("--skip-bars-refresh", action="store_true")
     parser.add_argument("--skip-pit-refresh", action="store_true")
     parser.add_argument("--no-timestamp", action="store_true", help="Skip external timestamp services for a rehearsal")
     args = parser.parse_args()
     if min(args.top_k, args.workers) < 1:
         parser.error("--top-k and --workers must be positive")
+    if args.min_lead_minutes < 0:
+        parser.error("--min-lead-minutes must be >= 0")
     verify()
     protocol_hash = sha256(ROOT / "protocol_manifest.json")
     cohorts = ROOT / "cohorts"
@@ -177,14 +204,19 @@ def main():
         if not args.skip_pit_refresh:
             command("pit_fundamentals.py")
         with tempfile.TemporaryDirectory(dir=runs) as directory:
-            dest = publish(args, Path(directory), runs, cohorts, protocol_hash)
+            try:
+                dest = publish(args, Path(directory), runs, cohorts, protocol_hash)
+            except LateWindowError as exc:
+                print(f"ABORTED: LATE / PRE-OPEN WINDOW MISSED | {exc}", file=sys.stderr)
+                if log.exists():
+                    review_scoreboard(log, check=False)
+                return 2
         finish_log(dest, log)
         manifest_path = dest / "cohort_manifest.json"
         signed = None
         if not args.no_timestamp and read_json(manifest_path)["timestamp_required"]:
             signed = timestamp_cohort(manifest_path)
-        command("review_shadow.py", "--shadow-log", log, "--bars-dir", config.BARS_DIR,
-                "--out", ROOT / "SHADOW_SCOREBOARD.md")
+        review_scoreboard(log)
         manifest = read_json(dest / "cohort_manifest.json")
         stamp = datetime.fromisoformat(manifest["decided_at_et"])
         opening = next_open(manifest["asof"])
@@ -193,4 +225,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
