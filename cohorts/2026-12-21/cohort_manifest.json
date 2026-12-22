@@ -1,0 +1,34 @@
+{
+  "asof": "2026-12-21",
+  "decided_at_et": "2026-12-21T22:00:58.038738-05:00",
+  "decided_at_utc": "2026-12-22T03:00:58.038738+00:00",
+  "files": {
+    "eval_report.json": "9eaa2a53c2b7387507ec7e0269e297c1435de28c33765e62897fd0e05f783e65",
+    "eval_report.md": "9b3a3f4ce1400ec0440bfef8db7b1013be73720c29d94339892de39a4af8d53f",
+    "eval_trace.jsonl": "7ec7c07c6dc82012e9a81051a1901b254e69c19c4927e31ccd8fc0c16e1b3caa",
+    "signal.json": "78ffe61a864ecddbd6e2c5a3a82eff6321a24e5a4914bd59ba562a8e7fc324da",
+    "signal.md": "413fd93579f78cddd6caccf9ec7df6a50c230769c119625b3292ccc8776d425d"
+  },
+  "gate_a_invest_symbols": [
+    "US.LLY",
+    "US.INTU",
+    "US.LMT",
+    "US.RTX"
+  ],
+  "gate_b_invest_symbols": [
+    "US.MCO",
+    "US.NOC",
+    "US.LLY",
+    "US.INTU",
+    "US.AXP",
+    "US.LMT",
+    "US.MMC",
+    "US.NEE",
+    "US.RTX"
+  ],
+  "n_candidates": 15,
+  "protocol_manifest_sha256": "b3b761d0ee3c7478fd35aab17d6cc94a1f7f9c561c3070bdce1d7c02ee715408",
+  "shadow_log_bytes": 155397,
+  "shadow_log_sha256": "a89e96618c2104c805bf399078da742b4eb856cb4883a814831991ee7dcc789a",
+  "timestamp_required": true
+}
