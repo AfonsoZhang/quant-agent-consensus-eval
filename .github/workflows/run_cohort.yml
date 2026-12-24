@@ -68,7 +68,12 @@ jobs:
           : "${DEEPSEEK_API_KEY:?Missing Actions secret DEEPSEEK_API_KEY}"
           : "${SEC_USER_AGENT:?Missing Actions secret SEC_USER_AGENT}"
       - run: python3 scripts/freeze_manifest.py --verify
+      - name: Refresh and check completed daily bars
+        id: bars
+        if: ${{ !inputs.allow_late }}
+        run: python3 scripts/refresh_cohort_bars.py ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '17 11 * * 2-6') && '--final' || '' }}
       - name: Evaluate and timestamp cohort
+        if: steps.bars.outputs.ready == 'true' || inputs.allow_late == true
         env:
           TOP_K: ${{ inputs.top_k || '15' }}
           DEEPSEEK_MODEL: ${{ inputs.model || 'deepseek-flash' }}
@@ -78,6 +83,7 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: |
           python3 scripts/run_cohort.py \
+            ${{ steps.bars.outputs.ready == 'true' && '--skip-bars-refresh' || '' }} \
             --top-k "${TOP_K}" \
             --backend deepseek \
             --model "${DEEPSEEK_MODEL}" \
@@ -85,6 +91,7 @@ jobs:
             --workers "${WORKERS}" \
             ${{ github.event_name == 'workflow_dispatch' && inputs.allow_late == true && '--allow-late' || '' }}
       - name: Publish changed cohort artifacts
+        if: steps.bars.outputs.ready == 'true' || inputs.allow_late == true
         run: |
           git add -- cohorts/ shadow_log.jsonl SHADOW_SCOREBOARD.md
           if git diff --cached --quiet; then

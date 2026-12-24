@@ -1,4 +1,4 @@
-"""Offline checks for the cohort publisher's pre-open cutoff."""
+"""Offline checks for scheduled data freshness and the pre-open cutoff."""
 
 import io
 import json
@@ -6,12 +6,15 @@ import sys
 import tempfile
 import unittest
 from argparse import Namespace
-from contextlib import redirect_stderr
-from datetime import datetime, timedelta, timezone
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+import pandas as pd
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import refresh_cohort_bars as refresh
 from scripts import run_cohort as cohort
 
 
@@ -30,6 +33,71 @@ class PreOpenWindowTests(unittest.TestCase):
                         ASOF, now=now.astimezone(timezone.utc), min_lead_minutes=lead)
                     self.assertEqual((ok, opening, boundary, current), (expected, OPENING, cutoff, now))
                     self.assertEqual(current.tzinfo, cohort.config.US_TZ)
+
+
+class ScheduledBarTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.now = datetime(2026, 12, 23, 20, 54, tzinfo=cohort.config.US_TZ)
+        self.old = pd.DataFrame({"close": [10]}, index=pd.DatetimeIndex(["2026-12-22"], name="date"))
+        self.fresh = pd.DataFrame({"close": [9, 11]}, index=pd.DatetimeIndex(["2026-12-22", "2026-12-23"], name="date"))
+        self.market = {s: (self.fresh, {"instrument_type": "EQUITY"}) for s in cohort.config.US_UNIVERSE[:100]}
+        self.market.update({s: (self.fresh, {"instrument_type": "ETF"}) for s in cohort.config.BENCHMARKS})
+        self.market["US.SPY"] = self.old, {"instrument_type": "ETF"}
+
+    def test_session_early_close_and_holiday_weekend(self):
+        close = self.now.replace(day=24, hour=13, minute=0)
+        meta = {"session_close": close.isoformat()}
+        self.assertEqual(refresh.completed_session(close - timedelta(seconds=1), meta), date(2026, 12, 23))
+        for now in (close, close.replace(day=25), close.replace(day=28, hour=8)):
+            self.assertEqual(refresh.completed_session(now, meta), date(2026, 12, 24))
+
+    def test_retry_replaces_whole_history_before_evaluation(self):
+        meta = {"instrument_type": "ETF"}
+        with patch.object(refresh.config, "BARS_DIR", self.root), patch.object(refresh.requests, "get") as get, \
+                patch.object(refresh.us_bars, "parse_chart", return_value=(self.fresh, meta)):
+            self.assertTrue(refresh.ensure_current(self.market, self.now, self.root, final=False))
+        get.assert_called_once()
+        self.assertIn("period2", get.call_args.kwargs["params"])
+        stored, stored_meta = refresh.us_bars.cached_bars("US.SPY", self.root)
+        pd.testing.assert_frame_equal(stored, self.fresh)
+        self.assertEqual(stored_meta, meta)
+
+    def test_incomplete_history_cannot_replace_cache(self):
+        with patch.object(refresh.requests, "get"), patch.object(refresh.us_bars, "write_atomic") as write, \
+                patch.object(refresh.us_bars, "parse_chart", return_value=(self.fresh.iloc[-1:], {})):
+            with redirect_stdout(io.StringIO()):
+                self.assertFalse(refresh.ensure_current(self.market, self.now, self.root, final=False))
+            write.assert_not_called()
+
+    def test_stale_bars_defer_then_fail_even_if_previous_date_frozen(self):
+        (self.root / "2026-12-22").mkdir()
+        (self.root / "2026-12-22/cohort_manifest.json").touch()
+        with patch.object(refresh, "retry_history", return_value=None):
+            with redirect_stdout(io.StringIO()) as output:
+                self.assertFalse(refresh.ensure_current(self.market, self.now, self.root, final=False))
+            self.assertIn("::warning::", output.getvalue())
+            for final, now in ((True, self.now), (False, self.now.replace(day=24, hour=9, minute=15))):
+                with self.assertRaisesRegex(RuntimeError, "Daily bars not ready for 2026-12-23"):
+                    refresh.ensure_current(self.market, now, self.root, final=final)
+
+    def test_fresh_benchmarks_alone_cannot_trigger_evaluation(self):
+        self.market["US.SPY"] = self.market["US.QQQ"]
+        self.market[cohort.config.US_UNIVERSE[0]] = self.old, {"instrument_type": "EQUITY"}
+        with patch.object(refresh, "retry_history", return_value=None):
+            with self.assertRaisesRegex(RuntimeError, "current equities=99"):
+                refresh.ensure_current(self.market, self.now, self.root, final=True)
+
+    def test_already_published_session_needs_no_retry(self):
+        (self.root / "2026-12-23").mkdir()
+        (self.root / "2026-12-23/cohort_manifest.json").touch()
+        with patch.object(refresh, "retry_history") as retry:
+            self.assertFalse(refresh.ensure_current(self.market, self.now, self.root, final=True))
+            self.market["US.SPY"] = self.market["US.QQQ"]
+            self.assertTrue(refresh.ensure_current(self.market, self.now, self.root, final=True))
+            retry.assert_not_called()
 
 
 class PublisherTests(unittest.TestCase):
