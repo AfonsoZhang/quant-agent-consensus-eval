@@ -1,0 +1,27 @@
+{
+  "asof": "2026-12-24",
+  "decided_at_et": "2026-12-25T05:46:32.464325-05:00",
+  "decided_at_utc": "2026-12-25T10:46:32.464325+00:00",
+  "files": {
+    "eval_report.json": "1da1357926047729f84bff124645619aaffa35f11da1b465f8979ce08070a330",
+    "eval_report.md": "434bea6e25ccd532b24bd604b359e2dca74bd599e190de9e9c8f99381473d014",
+    "eval_trace.jsonl": "441c7ab711f02dbd107410723e3b1f446b752840db3cc4e7a7375101cabae445",
+    "signal.json": "0051d57e36ae75d7a8a248b8673a7b0f2b991285431bf4ede51376114088b4e9",
+    "signal.md": "18ae1a078d36b9692ae84122863d8eb2dd46953a4ea8a7af62070ab4d617247a"
+  },
+  "gate_a_invest_symbols": [],
+  "gate_b_invest_symbols": [
+    "US.TEAM",
+    "US.PLTR",
+    "US.SLB",
+    "US.WDAY",
+    "US.NOW",
+    "US.GILD",
+    "US.MMC"
+  ],
+  "n_candidates": 15,
+  "protocol_manifest_sha256": "b3b761d0ee3c7478fd35aab17d6cc94a1f7f9c561c3070bdce1d7c02ee715408",
+  "shadow_log_bytes": 189511,
+  "shadow_log_sha256": "93deaa01a8ca0c579c87da0f94e68c1d746762e48fad8425a52cdd75f53bd7d2",
+  "timestamp_required": true
+}
