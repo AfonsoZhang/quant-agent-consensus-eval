@@ -1,0 +1,277 @@
+{
+  "counts": {
+    "eligible": 120,
+    "known_id_mismatch": 27,
+    "late": 30,
+    "ok": 76,
+    "retained_role_outputs": 529,
+    "risk_without_reference": 10,
+    "unknown_id": 7
+  },
+  "failures": [
+    {
+      "asof": "2026-12-10",
+      "symbol": "US.TEAM",
+      "role": "risk_judge",
+      "reason": "unknown_id"
+    },
+    {
+      "asof": "2026-12-10",
+      "symbol": "US.DDOG",
+      "role": "fundamental_analyst",
+      "reason": "unknown_id"
+    },
+    {
+      "asof": "2026-12-10",
+      "symbol": "US.SNPS",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-10",
+      "symbol": "US.NOW",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-10",
+      "symbol": "US.CDNS",
+      "role": "bear_researcher",
+      "reason": "unknown_id"
+    },
+    {
+      "asof": "2026-12-10",
+      "symbol": "US.PYPL",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-11",
+      "symbol": "US.NOW",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-11",
+      "symbol": "US.SLB",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-11",
+      "symbol": "US.PLTR",
+      "role": "bear_researcher",
+      "reason": "unknown_id"
+    },
+    {
+      "asof": "2026-12-11",
+      "symbol": "US.FCX",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-16",
+      "symbol": "US.RDDT",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-16",
+      "symbol": "US.SNOW",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-16",
+      "symbol": "US.VST",
+      "role": "bear_researcher",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-16",
+      "symbol": "US.SLB",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-16",
+      "symbol": "US.FCX",
+      "role": "risk_judge",
+      "reason": "unknown_id"
+    },
+    {
+      "asof": "2026-12-16",
+      "symbol": "US.PYPL",
+      "role": "fundamental_analyst",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-17",
+      "symbol": "US.SNOW",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-17",
+      "symbol": "US.TEAM",
+      "role": "risk_judge",
+      "reason": "unknown_id"
+    },
+    {
+      "asof": "2026-12-17",
+      "symbol": "US.NOW",
+      "role": "bull_researcher",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-17",
+      "symbol": "US.GEV",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-17",
+      "symbol": "US.ASML",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-18",
+      "symbol": "US.TEAM",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-18",
+      "symbol": "US.WDAY",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-18",
+      "symbol": "US.T",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-18",
+      "symbol": "US.UNH",
+      "role": "bear_researcher",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-21",
+      "symbol": "US.TEAM",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-21",
+      "symbol": "US.NOW",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-21",
+      "symbol": "US.SLB",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-21",
+      "symbol": "US.WDAY",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-21",
+      "symbol": "US.DHR",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-21",
+      "symbol": "US.UNP",
+      "role": "fundamental_analyst",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-23",
+      "symbol": "US.NOW",
+      "role": "fundamental_analyst",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-23",
+      "symbol": "US.WDAY",
+      "role": "bear_researcher",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-23",
+      "symbol": "US.PYPL",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-23",
+      "symbol": "US.LLY",
+      "role": "news_sentiment_analyst",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-23",
+      "symbol": "US.FCX",
+      "role": "risk_judge",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-24",
+      "symbol": "US.HPE",
+      "role": "bear_researcher",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-24",
+      "symbol": "US.RDDT",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-24",
+      "symbol": "US.PYPL",
+      "role": "fundamental_analyst",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-24",
+      "symbol": "US.NOC",
+      "role": "bear_researcher",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-24",
+      "symbol": "US.HON",
+      "role": "risk_judge",
+      "reason": "unknown_id"
+    },
+    {
+      "asof": "2026-12-24",
+      "symbol": "US.FCX",
+      "role": "bear_researcher",
+      "reason": "known_id_mismatch"
+    },
+    {
+      "asof": "2026-12-24",
+      "symbol": "US.IBM",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    },
+    {
+      "asof": "2026-12-24",
+      "symbol": "US.UPS",
+      "role": "risk_judge",
+      "reason": "risk_without_reference"
+    }
+  ]
+}

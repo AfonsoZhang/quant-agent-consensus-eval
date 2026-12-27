@@ -16,4 +16,5 @@ jobs:
       - run: python3 trading_eval/test_trading_eval.py
       - run: python3 scripts/test_prefix_invariance.py
       - run: python3 scripts/test_run_cohort.py
+      - run: python3 scripts/test_citation_audit.py
       - run: python3 scripts/freeze_manifest.py --verify

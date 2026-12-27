@@ -1,5 +1,7 @@
 # Quant Agent Consensus Eval
 
+[Forward scoreboard](SHADOW_SCOREBOARD.md) · [Frozen protocol](PROTOCOL.md) · [Citation diagnostics](docs/citation_audit.json)
+
 Does an evidence-grounded analyst debate improve on a quantitative equity screen? This benchmark freezes the quant picks, agent decisions and entry deadline together, so researchers can compare the same candidates under different decision rules. The historical study evaluates the quant screen. Performance of the agent gates is an open forward question.
 
 ```mermaid
@@ -31,7 +33,7 @@ The quant strategy lagged both benchmarks over 86 complete holding periods from 
 
 ## Live forward shadow benchmark
 
-**Pre-registered · Cohort #1 scheduled after the 2026-12-09 US close and before the 2026-12-10 09:30 ET open.** The initial log is empty. A scheduled date carries no performance claim. Forward cohorts use up to 15 candidates and compare Quant-Only, strict dual confirmation, veto-only, confidence-independent tiered sizing and matched SPY. The scoreboard debits skipped opportunities by reserving capital for every candidate. [Protocol](PROTOCOL.md) · [Frozen hashes](protocol_manifest.json) · [Append-only log](shadow_log.jsonl) · [Scoreboard](SHADOW_SCOREBOARD.md)
+**[Forward scoreboard](SHADOW_SCOREBOARD.md)** · The first cohort was recorded on the 2026-12-09 signal date. See the log for actual decision times and eligibility. Forward cohorts use up to 15 candidates and compare Quant-Only, strict dual confirmation, veto-only, confidence-independent tiered sizing and matched SPY. The scoreboard debits skipped opportunities by reserving capital for every candidate. [Protocol](PROTOCOL.md) · [Frozen hashes](protocol_manifest.json) · [Append-only log](shadow_log.jsonl) · [Scoreboard](SHADOW_SCOREBOARD.md)
 
 ### Verify when the decisions existed
 
@@ -83,3 +85,20 @@ For private signal exploration, `python3 trading_eval/us_quant.py --held US.AAPL
 ## License and disclaimer
 
 Research & evaluation benchmark only, not investment advice. [MIT License](LICENSE)
+
+
+## Offline citation audit
+
+For the ten DeepSeek cohorts dated 2026-12-10 through 2026-12-24, 30 late records remain excluded. Among the 120 eligible decisions, 76 completed and 44 failed. The [diagnostic index](docs/citation_audit.json) lists each failure without changing the scoreboard.
+
+| Saved diagnostic | Count |
+|---|---:|
+| Inline and listed IDs differed, with all reported IDs present in the packet | 27 |
+| At least one reported ID was absent from the packet | 7 |
+| A risk item lacked a reference | 10 |
+
+Run `python scripts/audit_citations.py` to compare the public traces with the shadow log. Run `python scripts/test_citation_audit.py` to reproduce the fixed checks. No network, API key or market-data refresh is required after installing the project dependencies.
+
+The candidate schema limits listed IDs to each packet and checks risk and catalyst text for references or the existing missing-information marker. The frozen validator still checks equality between inline and listed IDs. The tests verify 529 retained role outputs. Failed responses were not retained, so the negative tests use 44 synthetic mutations paired with the original packets. These checks cannot establish a lower live failure rate or the truth of a cited claim.
+
+The scheduled runner, logged decisions, prompts, scoring rules and protocol hashes are unchanged. Adopting new constraints in prospective cohorts requires a new protocol version.
