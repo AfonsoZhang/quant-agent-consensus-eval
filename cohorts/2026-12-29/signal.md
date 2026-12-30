@@ -1,0 +1,28 @@
+# 美股量化信号 · 2026-12-29
+
+目标仓位 25.3%，股票池年化波动率 39.5%。
+
+## 量化 Top-K
+
+|股票|身份|排名|模型分|状态|方向|
+|---|---|---:|---:|---|---|
+|US.TEAM|候选|6|0.02392|SCORED|BUY|
+|US.HPE|候选|7|0.02357|SCORED|BUY|
+|US.RDDT|候选|10|0.01773|SCORED|BUY|
+|US.NOW|候选|14|0.01245|SCORED|BUY|
+|US.SLB|候选|22|0.00750|SCORED|BUY|
+|US.LLY|候选|23|0.00720|SCORED|BUY|
+|US.WDAY|候选|24|0.00706|SCORED|BUY|
+|US.PLTR|候选|25|0.00700|SCORED|BUY|
+|US.IBM|候选|26|0.00640|SCORED|BUY|
+|US.INTU|候选|28|0.00424|SCORED|BUY|
+|US.AVGO|候选|29|0.00360|SCORED|BUY|
+|US.VST|候选|30|0.00336|SCORED|BUY|
+|US.SNOW|候选|32|0.00332|SCORED|BUY|
+|US.CEG|候选|33|0.00273|SCORED|BUY|
+|US.PYPL|候选|35|0.00231|SCORED|BUY|
+
+## 持仓与观察
+
+|股票|身份|排名|模型分|状态|方向|
+|---|---|---:|---:|---|---|

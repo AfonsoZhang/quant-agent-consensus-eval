@@ -1,0 +1,29 @@
+{
+  "asof": "2026-12-29",
+  "decided_at_et": "2026-12-30T05:55:52.178624-05:00",
+  "decided_at_utc": "2026-12-30T10:55:52.178624+00:00",
+  "files": {
+    "eval_report.json": "498483d9873dd75527118e2892af0e5edfef7f0d1512b76687a2d996d34158bd",
+    "eval_report.md": "9ea4dda56bba172dbde39fc341c5a853c0899d39a4962a32039dfa122a7aefd0",
+    "eval_trace.jsonl": "da1c123cd6d32aac510ad58a633a59c75dfc17369f700136276599e1f315100a",
+    "signal.json": "0e7836e21561ee1e962fdabc785c7c3772d7cbf7407598e1ebe3a45e2f19aad2",
+    "signal.md": "0ed3d143865c3586a727f75f9259f80cc872ab233eee89833dd682c493fc1c33"
+  },
+  "gate_a_invest_symbols": [
+    "US.AVGO"
+  ],
+  "gate_b_invest_symbols": [
+    "US.NOW",
+    "US.SLB",
+    "US.LLY",
+    "US.WDAY",
+    "US.IBM",
+    "US.AVGO",
+    "US.CEG"
+  ],
+  "n_candidates": 15,
+  "protocol_manifest_sha256": "b3b761d0ee3c7478fd35aab17d6cc94a1f7f9c561c3070bdce1d7c02ee715408",
+  "shadow_log_bytes": 223653,
+  "shadow_log_sha256": "5759002fd10fd4994c6f51c856c6bff80a5ccf6ca58b68abfdc61e68ba32f72f",
+  "timestamp_required": true
+}
