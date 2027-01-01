@@ -1,0 +1,39 @@
+{
+  "digicert_utc": "2027-01-01T11:17:32Z",
+  "file": "cohort_manifest.json",
+  "ots_attestations": [
+    {
+      "commitment": "6b378b4cfe9586b69439673215b43c38d1c5814c769bc41893755ad2490922d0e04b3ef42cbaf20366b05e5a",
+      "status": "pending",
+      "uri": "https://alice.btc.calendar.opentimestamps.org"
+    },
+    {
+      "commitment": "6b378b4dbf1a93381439f0d6e3b3180c9a73ef8e97a6637a9ad2f7cf9a3e14674f9d85a16948d55cc445cb2e",
+      "status": "pending",
+      "uri": "https://bob.btc.calendar.opentimestamps.org"
+    }
+  ],
+  "ots_calendars": {
+    "https://a.pool.opentimestamps.org": {
+      "attestations": [
+        {
+          "commitment": "6b378b4cfe9586b69439673215b43c38d1c5814c769bc41893755ad2490922d0e04b3ef42cbaf20366b05e5a",
+          "status": "pending",
+          "uri": "https://alice.btc.calendar.opentimestamps.org"
+        }
+      ],
+      "status": "accepted"
+    },
+    "https://b.pool.opentimestamps.org": {
+      "attestations": [
+        {
+          "commitment": "6b378b4dbf1a93381439f0d6e3b3180c9a73ef8e97a6637a9ad2f7cf9a3e14674f9d85a16948d55cc445cb2e",
+          "status": "pending",
+          "uri": "https://bob.btc.calendar.opentimestamps.org"
+        }
+      ],
+      "status": "accepted"
+    }
+  },
+  "sha256": "df6dcf3abced9b2656484a1e6469980291ada559c8c7f5c37909dbb8496cd4d4"
+}
